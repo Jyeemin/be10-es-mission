@@ -5,6 +5,8 @@ import com.back.domain.search.document.SearchProduct;
 import com.back.domain.search.repository.SearchProductRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
 import org.springframework.data.elasticsearch.core.IndexOperations;
 import org.springframework.stereotype.Service;
@@ -19,10 +21,14 @@ public class SearchService {
     private final SearchProductRepository searchProductRepository;
     private final ElasticsearchOperations elasticsearchOperations;
 
+    public Page<SearchProduct> search(String keyword, Pageable pageable) {
+        return searchProductRepository.findByName(keyword, pageable);
+    }
+
     // 검색용 사본을 비우고, 상품을 모두 다시 옮긴다 (연습용)
     public void syncAll() {
-        IndexOperations indexOps = elasticsearchOperations.indexOps(SearchProduct.class);
-        indexOps.delete();
+        IndexOperations indexOps = elasticsearchOperations.indexOps(SearchProduct.class); //products라는 인덱스를 관리할 수 있는 도구를 가져와라
+        indexOps.delete(); //인덱스 자체를 삭제
         indexOps.createWithMapping();
 
         List<SearchProduct> products = productRepository.findAll()
