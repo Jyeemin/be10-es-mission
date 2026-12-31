@@ -8,7 +8,11 @@ import org.springframework.data.elasticsearch.repository.ElasticsearchRepository
 
 public interface SearchProductRepository extends ElasticsearchRepository<SearchProduct, String> {
     Page<SearchProduct> findByName(String keyword, Pageable pageable);
+
     Page<SearchProduct> findByNameAndCategory(String keyword, String Category, Pageable pageable);
+
+    Page<SearchProduct> findByAutoName(String keyword, Pageable pageable);
+
 
     @Query("""
             {
